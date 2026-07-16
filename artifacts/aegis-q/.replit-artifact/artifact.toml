@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Aegis-Q SOC Dashboard"
+version = "1.0.0"
+id = "artifacts/aegis-q"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25227
+
+[services.development]
+run = "pnpm --filter @workspace/aegis-q run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aegis-q", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/aegis-q/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25227"
+BASE_PATH = "/"

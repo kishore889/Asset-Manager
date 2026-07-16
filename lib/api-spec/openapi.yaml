@@ -1,15 +1,39 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Aegis-Q - AI-Powered Zero Trust PAM API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and session management
+  - name: users
+    description: User and RBAC management
+  - name: sessions
+    description: Privileged session management
+  - name: risk
+    description: Dynamic risk engine
+  - name: ueba
+    description: User and Entity Behavior Analytics
+  - name: audit
+    description: Quantum-signed audit logs
+  - name: incidents
+    description: Incident management
+  - name: breakglass
+    description: Break glass emergency access
+  - name: commands
+    description: Privileged command protection
+  - name: integrations
+    description: SIEM and enterprise integrations
+  - name: dashboard
+    description: SOC dashboard aggregates
+  - name: quantum
+    description: Quantum-safe cryptography demo
+
 paths:
   /healthz:
     get:
@@ -24,13 +48,1572 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # --- AUTH ---
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Authenticate user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshInput"
+      responses:
+        "200":
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/mfa/verify:
+    post:
+      operationId: verifyMfa
+      tags: [auth]
+      summary: Verify MFA code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaVerifyInput"
+      responses:
+        "200":
+          description: MFA verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # --- USERS ---
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /users/{id}/lock:
+    post:
+      operationId: lockUser
+      tags: [users]
+      summary: Lock a user account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account locked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # --- SESSIONS ---
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all privileged sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivilegedSession"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivilegedSession"
+
+  /sessions/{id}/terminate:
+    post:
+      operationId: terminateSession
+      tags: [sessions]
+      summary: Terminate a privileged session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session terminated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /sessions/active:
+    get:
+      operationId: listActiveSessions
+      tags: [sessions]
+      summary: List currently active sessions
+      responses:
+        "200":
+          description: Active sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivilegedSession"
+
+  # --- RISK ENGINE ---
+  /risk/{sessionId}:
+    get:
+      operationId: getRiskScore
+      tags: [risk]
+      summary: Get current risk score for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Risk assessment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskAssessment"
+
+  /risk/{sessionId}/history:
+    get:
+      operationId: getRiskHistory
+      tags: [risk]
+      summary: Get risk score history for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Risk history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskEvent"
+
+  /risk/evaluate:
+    post:
+      operationId: evaluateRisk
+      tags: [risk]
+      summary: Trigger real-time risk evaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RiskEvaluationInput"
+      responses:
+        "200":
+          description: Risk evaluation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskAssessment"
+
+  # --- UEBA ---
+  /ueba/events:
+    get:
+      operationId: listBehaviorEvents
+      tags: [ueba]
+      summary: List behavior events
+      responses:
+        "200":
+          description: Behavior events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BehaviorEvent"
+    post:
+      operationId: recordBehaviorEvent
+      tags: [ueba]
+      summary: Record a behavior event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BehaviorEventInput"
+      responses:
+        "201":
+          description: Event recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BehaviorEvent"
+
+  /ueba/anomalies:
+    get:
+      operationId: listAnomalies
+      tags: [ueba]
+      summary: List detected anomalies
+      responses:
+        "200":
+          description: Anomalies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Anomaly"
+
+  /ueba/timeline/{userId}:
+    get:
+      operationId: getUserBehaviorTimeline
+      tags: [ueba]
+      summary: Get behavior timeline for a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User behavior timeline
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BehaviorEvent"
+
+  # --- AUDIT LOGS ---
+  /audit:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List quantum-signed audit logs
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
+  /audit/{id}:
+    get:
+      operationId: getAuditLog
+      tags: [audit]
+      summary: Get audit log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit log entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLog"
+
+  /audit/{id}/verify:
+    get:
+      operationId: verifyAuditLog
+      tags: [audit]
+      summary: Verify Dilithium signature on audit log
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditVerifyResult"
+
+  # --- INCIDENTS ---
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List security incidents
+      responses:
+        "200":
+          description: Incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Create a security incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Incident created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update incident status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdate"
+      responses:
+        "200":
+          description: Incident updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}/resolve:
+    post:
+      operationId: resolveIncident
+      tags: [incidents]
+      summary: Resolve an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # --- BREAK GLASS ---
+  /breakglass:
+    get:
+      operationId: listBreakGlassRequests
+      tags: [breakglass]
+      summary: List break glass requests
+      responses:
+        "200":
+          description: Break glass requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BreakGlassRequest"
+    post:
+      operationId: createBreakGlassRequest
+      tags: [breakglass]
+      summary: Submit a break glass request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BreakGlassInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreakGlassRequest"
+
+  /breakglass/{id}/approve:
+    post:
+      operationId: approveBreakGlass
+      tags: [breakglass]
+      summary: Approve break glass request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreakGlassRequest"
+
+  /breakglass/{id}/deny:
+    post:
+      operationId: denyBreakGlass
+      tags: [breakglass]
+      summary: Deny break glass request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreakGlassRequest"
+
+  # --- COMMANDS ---
+  /commands:
+    get:
+      operationId: listCommands
+      tags: [commands]
+      summary: List intercepted privileged commands
+      responses:
+        "200":
+          description: Commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivilegedCommand"
+    post:
+      operationId: evaluateCommand
+      tags: [commands]
+      summary: Evaluate and intercept a privileged command
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandInput"
+      responses:
+        "200":
+          description: Command decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandDecision"
+
+  /commands/{id}/approve:
+    post:
+      operationId: approveCommand
+      tags: [commands]
+      summary: Approve a blocked command
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Command approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # --- INTEGRATIONS ---
+  /integrations/status:
+    get:
+      operationId: getIntegrationStatus
+      tags: [integrations]
+      summary: Get status of all SIEM integrations
+      responses:
+        "200":
+          description: Integration status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IntegrationStatus"
+
+  /integrations/{name}/sync:
+    post:
+      operationId: syncIntegration
+      tags: [integrations]
+      summary: Sync incident to SIEM
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [splunk, qradar, sentinel, servicenow]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntegrationSyncInput"
+      responses:
+        "200":
+          description: Synced
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationSyncResult"
+
+  # --- DASHBOARD ---
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get SOC dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/threat-feed:
+    get:
+      operationId: getThreatFeed
+      tags: [dashboard]
+      summary: Get live threat feed
+      responses:
+        "200":
+          description: Threat feed entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThreatFeedEntry"
+
+  /dashboard/top-users:
+    get:
+      operationId: getTopRiskUsers
+      tags: [dashboard]
+      summary: Get top users by risk score
+      responses:
+        "200":
+          description: Top risk users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserRiskSummary"
+
+  /dashboard/top-threats:
+    get:
+      operationId: getTopThreats
+      tags: [dashboard]
+      summary: Get top threat categories
+      responses:
+        "200":
+          description: Top threats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThreatCategory"
+
+  /dashboard/risk-trend:
+    get:
+      operationId: getRiskTrend
+      tags: [dashboard]
+      summary: Get risk trend over time (24h)
+      responses:
+        "200":
+          description: Risk trend data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskTrendPoint"
+
+  # --- QUANTUM ---
+  /quantum/session-info:
+    get:
+      operationId: getQuantumSessionInfo
+      tags: [quantum]
+      summary: Get current quantum-safe session key info
+      responses:
+        "200":
+          description: Quantum session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuantumSessionInfo"
+
+  /quantum/demo-handshake:
+    post:
+      operationId: demoQuantumHandshake
+      tags: [quantum]
+      summary: Demonstrate Kyber key encapsulation handshake
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuantumHandshakeInput"
+      responses:
+        "200":
+          description: Handshake demo result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuantumHandshakeResult"
+
+  /quantum/sign:
+    post:
+      operationId: signWithDilithium
+      tags: [quantum]
+      summary: Sign a message with Dilithium (simulated ML-DSA)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInput"
+      responses:
+        "200":
+          description: Signature result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignResult"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    # AUTH
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        deviceFingerprint:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+
+    RefreshInput:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    MfaVerifyInput:
+      type: object
+      required: [code, sessionId]
+      properties:
+        code:
+          type: string
+        sessionId:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, user, requiresMfa]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        requiresMfa:
+          type: boolean
+        mfaSessionId:
+          type: ["string", "null"]
+        user:
+          $ref: "#/components/schemas/User"
+        kyberCiphertext:
+          type: ["string", "null"]
+          description: Kyber ciphertext used during session establishment (for demo)
+        sessionKey:
+          type: ["string", "null"]
+          description: AES-256-GCM session key fingerprint (truncated, for demo)
+
+    # USERS
+    User:
+      type: object
+      required: [id, username, email, role, department, isLocked, mfaEnabled, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, security_analyst, privileged_user, auditor, soc_manager]
+        department:
+          type: string
+        isLocked:
+          type: boolean
+        mfaEnabled:
+          type: boolean
+        riskScore:
+          type: ["integer", "null"]
+        lastLoginAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    UserInput:
+      type: object
+      required: [username, email, role, department]
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, security_analyst, privileged_user, auditor, soc_manager]
+        department:
+          type: string
+        mfaEnabled:
+          type: boolean
+
+    UserUpdate:
+      type: object
+      properties:
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, security_analyst, privileged_user, auditor, soc_manager]
+        department:
+          type: string
+        mfaEnabled:
+          type: boolean
+
+    # SESSIONS
+    PrivilegedSession:
+      type: object
+      required: [id, userId, username, targetSystem, startedAt, status, riskScore, ipAddress, device]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        targetSystem:
+          type: string
+        startedAt:
+          type: string
+        endedAt:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, terminated, blocked, break_glass, step_up]
+        riskScore:
+          type: integer
+        ipAddress:
+          type: string
+        device:
+          type: string
+        location:
+          type: string
+        isRecording:
+          type: boolean
+        isBreakGlass:
+          type: boolean
+        quantumSessionId:
+          type: ["string", "null"]
+
+    # RISK ENGINE
+    RiskAssessment:
+      type: object
+      required: [sessionId, riskScore, riskLevel, decision, reasons, featureImportance, confidence, evaluatedAt]
+      properties:
+        sessionId:
+          type: integer
+        riskScore:
+          type: integer
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        decision:
+          type: string
+          enum: [allow, step_up, restrict, block]
+        reasons:
+          type: array
+          items:
+            type: string
+        featureImportance:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureImportanceItem"
+        confidence:
+          type: number
+        evaluatedAt:
+          type: string
+        anomalyScore:
+          type: ["number", "null"]
+        insiderThreatType:
+          type: ["string", "null"]
+          enum: [malicious, negligent, compromised, "null"]
+
+    FeatureImportanceItem:
+      type: object
+      required: [feature, weight, value]
+      properties:
+        feature:
+          type: string
+        weight:
+          type: number
+        value:
+          type: string
+
+    RiskEvent:
+      type: object
+      required: [id, sessionId, riskScore, riskLevel, timestamp]
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        riskScore:
+          type: integer
+        riskLevel:
+          type: string
+        timestamp:
+          type: string
+        trigger:
+          type: ["string", "null"]
+
+    RiskEvaluationInput:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId:
+          type: integer
+        eventType:
+          type: ["string", "null"]
+        eventData:
+          type: ["string", "null"]
+
+    # UEBA
+    BehaviorEvent:
+      type: object
+      required: [id, userId, sessionId, eventType, timestamp, riskContribution]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        sessionId:
+          type: integer
+        eventType:
+          type: string
+          enum: [login, logout, command_exec, sql_query, file_access, api_call, privilege_escalation, usb_activity, data_transfer, failed_auth]
+        timestamp:
+          type: string
+        detail:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        device:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        riskContribution:
+          type: integer
+        isFlagged:
+          type: boolean
+
+    BehaviorEventInput:
+      type: object
+      required: [userId, sessionId, eventType]
+      properties:
+        userId:
+          type: integer
+        sessionId:
+          type: integer
+        eventType:
+          type: string
+          enum: [login, logout, command_exec, sql_query, file_access, api_call, privilege_escalation, usb_activity, data_transfer, failed_auth]
+        detail:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        device:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+
+    Anomaly:
+      type: object
+      required: [id, userId, sessionId, anomalyType, description, severity, detectedAt, isResolved]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        sessionId:
+          type: integer
+        anomalyType:
+          type: string
+          enum: [impossible_travel, unusual_time, mass_data_export, dangerous_command, new_device, unknown_ip, privilege_abuse, peer_deviation]
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        detectedAt:
+          type: string
+        isResolved:
+          type: boolean
+        isolationScore:
+          type: ["number", "null"]
+
+    # AUDIT LOGS
+    AuditLog:
+      type: object
+      required: [id, timestamp, userId, username, device, ipAddress, command, riskScore, decision, reason, logHash, signatureValid]
+      properties:
+        id:
+          type: integer
+        timestamp:
+          type: string
+        userId:
+          type: integer
+        username:
+          type: string
+        device:
+          type: string
+        ipAddress:
+          type: string
+        command:
+          type: string
+        riskScore:
+          type: integer
+        decision:
+          type: string
+          enum: [allowed, blocked, step_up, restricted]
+        reason:
+          type: string
+        logHash:
+          type: string
+        signatureAlgorithm:
+          type: string
+        signatureValid:
+          type: boolean
+        dilithiumSignature:
+          type: ["string", "null"]
+
+    AuditVerifyResult:
+      type: object
+      required: [id, isValid, algorithm, verifiedAt]
+      properties:
+        id:
+          type: integer
+        isValid:
+          type: boolean
+        algorithm:
+          type: string
+        verifiedAt:
+          type: string
+        details:
+          type: string
+
+    # INCIDENTS
+    Incident:
+      type: object
+      required: [id, title, severity, status, userId, sessionId, riskScore, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, investigating, contained, resolved, escalated]
+        userId:
+          type: integer
+        username:
+          type: ["string", "null"]
+        sessionId:
+          type: integer
+        riskScore:
+          type: integer
+        syncedToSiem:
+          type: boolean
+        siemTicketId:
+          type: ["string", "null"]
+        assignedTo:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    IncidentInput:
+      type: object
+      required: [title, severity, userId, sessionId, riskScore]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        userId:
+          type: integer
+        sessionId:
+          type: integer
+        riskScore:
+          type: integer
+        assignedTo:
+          type: ["string", "null"]
+
+    IncidentUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, investigating, contained, resolved, escalated]
+        assignedTo:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+
+    # BREAK GLASS
+    BreakGlassRequest:
+      type: object
+      required: [id, requesterId, sessionId, justification, status, createdAt]
+      properties:
+        id:
+          type: integer
+        requesterId:
+          type: integer
+        requesterName:
+          type: ["string", "null"]
+        sessionId:
+          type: integer
+        justification:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, denied, expired]
+        approverId:
+          type: ["integer", "null"]
+        approverName:
+          type: ["string", "null"]
+        approvedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        expiresAt:
+          type: ["string", "null"]
+
+    BreakGlassInput:
+      type: object
+      required: [sessionId, justification]
+      properties:
+        sessionId:
+          type: integer
+        justification:
+          type: string
+
+    # COMMANDS
+    PrivilegedCommand:
+      type: object
+      required: [id, userId, sessionId, command, riskScore, decision, timestamp]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: ["string", "null"]
+        sessionId:
+          type: integer
+        command:
+          type: string
+        commandType:
+          type: string
+          enum: [sql, shell, api, file_operation]
+        riskScore:
+          type: integer
+        decision:
+          type: string
+          enum: [allowed, blocked, requires_approval, approved]
+        blockReason:
+          type: ["string", "null"]
+        timestamp:
+          type: string
+
+    CommandInput:
+      type: object
+      required: [userId, sessionId, command, commandType]
+      properties:
+        userId:
+          type: integer
+        sessionId:
+          type: integer
+        command:
+          type: string
+        commandType:
+          type: string
+          enum: [sql, shell, api, file_operation]
+
+    CommandDecision:
+      type: object
+      required: [command, decision, riskScore, reasons]
+      properties:
+        command:
+          $ref: "#/components/schemas/PrivilegedCommand"
+        decision:
+          type: string
+          enum: [allowed, blocked, requires_approval]
+        riskScore:
+          type: integer
+        reasons:
+          type: array
+          items:
+            type: string
+
+    # INTEGRATIONS
+    IntegrationStatus:
+      type: object
+      required: [name, displayName, isConnected, lastSync, eventsSent]
+      properties:
+        name:
+          type: string
+        displayName:
+          type: string
+        isConnected:
+          type: boolean
+        lastSync:
+          type: ["string", "null"]
+        eventsSent:
+          type: integer
+        endpoint:
+          type: ["string", "null"]
+
+    IntegrationSyncInput:
+      type: object
+      required: [incidentId]
+      properties:
+        incidentId:
+          type: integer
+
+    IntegrationSyncResult:
+      type: object
+      required: [success, ticketId, message]
+      properties:
+        success:
+          type: boolean
+        ticketId:
+          type: string
+        message:
+          type: string
+
+    # DASHBOARD
+    DashboardSummary:
+      type: object
+      required: [activeSessions, openIncidents, criticalIncidents, averageRiskScore, blockedCommands, breakGlassPending, totalUsersMonitored, threatsToday]
+      properties:
+        activeSessions:
+          type: integer
+        openIncidents:
+          type: integer
+        criticalIncidents:
+          type: integer
+        averageRiskScore:
+          type: number
+        blockedCommands:
+          type: integer
+        breakGlassPending:
+          type: integer
+        totalUsersMonitored:
+          type: integer
+        threatsToday:
+          type: integer
+        highRiskSessions:
+          type: integer
+        anomaliesDetected:
+          type: integer
+
+    ThreatFeedEntry:
+      type: object
+      required: [id, timestamp, type, severity, description, userId, sessionId]
+      properties:
+        id:
+          type: integer
+        timestamp:
+          type: string
+        type:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        description:
+          type: string
+        userId:
+          type: integer
+        username:
+          type: ["string", "null"]
+        sessionId:
+          type: integer
+        riskScore:
+          type: integer
+
+    UserRiskSummary:
+      type: object
+      required: [userId, username, department, riskScore, riskLevel, activeSession, incidentCount]
+      properties:
+        userId:
+          type: integer
+        username:
+          type: string
+        department:
+          type: string
+        riskScore:
+          type: integer
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        activeSession:
+          type: boolean
+        incidentCount:
+          type: integer
+        lastActivity:
+          type: ["string", "null"]
+
+    ThreatCategory:
+      type: object
+      required: [category, count, percentage, trend]
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+        trend:
+          type: string
+          enum: [up, down, stable]
+
+    RiskTrendPoint:
+      type: object
+      required: [timestamp, averageRisk, sessionCount, incidentCount]
+      properties:
+        timestamp:
+          type: string
+        averageRisk:
+          type: number
+        sessionCount:
+          type: integer
+        incidentCount:
+          type: integer
+
+    # QUANTUM
+    QuantumSessionInfo:
+      type: object
+      required: [algorithm, keyExchangeAlgorithm, signatureAlgorithm, sessionKeyFingerprint, establishedAt, securityLevel]
+      properties:
+        algorithm:
+          type: string
+        keyExchangeAlgorithm:
+          type: string
+        signatureAlgorithm:
+          type: string
+        sessionKeyFingerprint:
+          type: string
+        establishedAt:
+          type: string
+        securityLevel:
+          type: string
+        kemStandard:
+          type: string
+        dsaStandard:
+          type: string
+
+    QuantumHandshakeInput:
+      type: object
+      required: [clientPublicKey]
+      properties:
+        clientPublicKey:
+          type: string
+
+    QuantumHandshakeResult:
+      type: object
+      required: [kyberCiphertext, sessionKeyFingerprint, algorithm, securityLevel]
+      properties:
+        kyberCiphertext:
+          type: string
+        sessionKeyFingerprint:
+          type: string
+        algorithm:
+          type: string
+        securityLevel:
+          type: string
+        sharedSecretHash:
+          type: string
+        derivedKeyAlgorithm:
+          type: string
+
+    SignInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    SignResult:
+      type: object
+      required: [message, signature, algorithm, isValid, signedAt]
+      properties:
+        message:
+          type: string
+        signature:
+          type: string
+        algorithm:
+          type: string
+        isValid:
+          type: boolean
+        signedAt:
+          type: string
+        publicKeyFingerprint:
+          type: string
